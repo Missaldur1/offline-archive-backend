@@ -149,4 +149,6 @@ Las pruebas pueden crear datos; usa una base aislada. Validación de la copia in
 - CORS: añade el origen exacto del navegador, incluido el puerto.
 
 ## 13. Datos académicos
-El README original identifica a Misael Rojas y Jeannette Figueroa como integrantes. DSY1104 — Desarrollo Fullstack II; sección Fullstack-003; profesor Freddy Campos; Duoc UC; Evaluación Parcial N.º 3. El historial incluye otros autores y alias; los créditos y aportes individuales deben confirmarse con el grupo.
+**Integrantes actuales:** Misael Rojas Pérez y Jeannette Figueroa.
+
+DSY1104 — Desarrollo Fullstack II; sección Fullstack-003; profesor Freddy Campos; Duoc UC; Evaluación Parcial N.º 3. El historial Git conserva la autoría original de las contribuciones anteriores.
