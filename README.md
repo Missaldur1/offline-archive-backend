@@ -3,6 +3,8 @@
 ## 1. Descripción
 API REST universitaria para autenticación, catálogo, usuarios, pedidos, inventario, ubicaciones, contacto y administración. Usa PostgreSQL y sirve al frontend mediante `/api/v1`. Los pagos son simulados.
 
+Frontend: https://github.com/Missaldur1/offline-archive-frontend
+
 ## 2. Tecnologías
 Java 21; Spring Boot 3.3.5; Maven Wrapper 3.3.4 configurado para Maven 3.9.16; PostgreSQL; Spring Data JPA; Hibernate; Spring Security; JWT mediante JJWT 0.12.6; BCrypt; Flyway; Swagger/OpenAPI mediante springdoc 2.6.0; JUnit. Otras versiones se administran desde el padre Spring Boot del `pom.xml`.
 
@@ -10,9 +12,9 @@ Java 21; Spring Boot 3.3.5; Maven Wrapper 3.3.4 configurado para Maven 3.9.16; P
 Windows, Git, PowerShell, JDK 21, PostgreSQL y `psql`; Visual Studio Code es un editor recomendado. No se requiere Docker ni instalar Maven por separado. El wrapper necesita acceso a su distribución Maven y una caché de usuario accesible. Verifica `java -version` y configura `JAVA_HOME` o Java en `PATH`.
 
 ## 4. Descarga
-El repositorio independiente aún no está publicado; sustituye el marcador cuando exista:
+Clona el repositorio independiente:
 ```powershell
-git clone "<URL_DEL_REPOSITORIO_BACKEND_PENDIENTE>"
+git clone "https://github.com/Missaldur1/offline-archive-backend.git"
 Set-Location offline-archive-backend
 ```
 
