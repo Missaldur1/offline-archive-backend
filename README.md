@@ -154,3 +154,24 @@ Las pruebas pueden crear datos; usa una base aislada. Validación de la copia in
 **Integrantes actuales:** Misael Rojas Pérez y Jeannette Figueroa.
 
 DSY1104 — Desarrollo Fullstack II; sección Fullstack-003; profesor Freddy Campos; Duoc UC; Evaluación Parcial N.º 3. El historial Git conserva la autoría original de las contribuciones anteriores.
+
+## 14. Ejecución con Docker (opcional, sin instalar dependencias locales)
+El repositorio incluye `Dockerfile` y `.dockerignore`. Para levantar **PostgreSQL + Backend + Frontend** juntos en cualquier equipo con Docker Desktop:
+
+1. Clona ambos repositorios dentro de una misma carpeta padre:
+   ```powershell
+   git clone https://github.com/Missaldur1/offline-archive-backend.git
+   git clone https://github.com/Missaldur1/offline-archive-frontend.git
+   ```
+2. Coloca el archivo `docker-compose.yml` en esa carpeta padre (al mismo nivel que ambas carpetas) y ejecuta:
+   ```powershell
+   docker compose up --build -d
+   ```
+3. URLs disponibles:
+   - **Frontend:** http://localhost:5173
+   - **Swagger UI:** http://localhost:8080/api/swagger-ui.html
+   - **Admin inicial:** `admin@gmail.com` / `Admin123`
+4. Para detener los contenedores:
+   ```powershell
+   docker compose down
+   ```
