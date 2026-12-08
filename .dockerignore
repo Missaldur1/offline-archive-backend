@@ -2,3 +2,7 @@ target/
 .git/
 .mvn/
 *.md
+
+.env
+.env.*
+!.env.example

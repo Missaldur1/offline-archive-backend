@@ -175,3 +175,12 @@ El repositorio incluye `Dockerfile` y `.dockerignore`. Para levantar **PostgreSQ
    ```powershell
    docker compose down
    ```
+# Docker Compose (repositorios hermanos)
+
+Clona `offline-archive-backend` y `offline-archive-frontend` como carpetas hermanas. El archivo versionado está en `offline-archive-backend/docker-compose.yml`. Desde esa carpeta, copia `.env.example` a `.env` y sustituye las credenciales por valores propios; usa una clave JWT aleatoria de al menos 32 bytes. Ejecuta `docker compose config --quiet` y `docker compose up --build -d`. El frontend queda en `http://localhost:5173` y Swagger en `http://localhost:8080/api/swagger-ui.html`.
+
+Los puertos pueden cambiarse con `FRONTEND_PORT` y `BACKEND_PORT`; ajusta también `CORS_ALLOWED_ORIGINS` y `VITE_API_URL` a las direcciones del navegador y reconstruye el frontend. PostgreSQL no se publica en el host y el backend lo alcanza por el nombre `postgres`. `JWT_COOKIE_SECURE=false` es para HTTP local; usa HTTPS y cookies seguras en despliegues reales. Conserva las credenciales de PostgreSQL cuando reutilices el volumen: cambiar `.env` no cambia la contraseña almacenada en una base existente.
+
+Las contraseñas nuevas requieren al menos cuatro caracteres y como máximo 72 bytes UTF-8; el login también admite contraseñas existentes más cortas. BCrypt no debe recibir más de 72 bytes. Las pruebas PostgreSQL requieren `RUN_POSTGRES_TESTS=true` y una base aislada cuyo nombre termine en `_test`.
+
+Si Flyway informa `42P07` para `sesion_renovable`, compara primero la tabla y `flyway_schema_history`: una tabla existente sin el registro de la migración correspondiente indica un esquema y un historial inconsistentes. Respalda y analiza la instalación antes de cualquier reparación manual; no ejecutes `clean`, `repair` ni elimines tablas automáticamente. El error histórico concreto no pudo inspeccionarse en este equipo.
