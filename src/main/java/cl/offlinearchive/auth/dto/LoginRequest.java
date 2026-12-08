@@ -1,6 +1,9 @@
 package cl.offlinearchive.auth.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.AssertTrue;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.nio.charset.StandardCharsets;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
@@ -28,4 +31,10 @@ public class LoginRequest {
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+
+    @JsonIgnore
+    @AssertTrue(message = "La contraseña no puede superar 72 bytes UTF-8.")
+    public boolean isPasswordBytesValidos() {
+        return password == null || password.getBytes(StandardCharsets.UTF_8).length <= 72;
+    }
 }

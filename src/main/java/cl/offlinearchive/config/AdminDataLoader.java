@@ -23,6 +23,9 @@ public class AdminDataLoader {
             if (usuarioRepository.findByCorreoIgnoreCase(adminEmail).isPresent() || passwordInicial.isBlank()) {
                 return;
             }
+            if (passwordInicial.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+                throw new IllegalStateException("ADMIN_INITIAL_PASSWORD no puede superar 72 bytes UTF-8.");
+            }
 
             Usuario admin = new Usuario();
             admin.setNombre("Admin");

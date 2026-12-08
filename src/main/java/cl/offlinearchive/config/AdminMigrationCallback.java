@@ -40,6 +40,9 @@ public class AdminMigrationCallback implements Callback {
                 if (administradorNuevo && passwordInicial.isBlank()) {
                     throw new IllegalStateException("Configura ADMIN_INITIAL_PASSWORD para crear el administrador inicial.");
                 }
+                if (administradorNuevo && passwordInicial.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+                    throw new IllegalStateException("ADMIN_INITIAL_PASSWORD no puede superar 72 bytes UTF-8.");
+                }
             }
             if (event == Event.AFTER_EACH_MIGRATE && version.equals("2") && administradorNuevo) {
                 try (var sentencia = context.getConnection().prepareStatement(
