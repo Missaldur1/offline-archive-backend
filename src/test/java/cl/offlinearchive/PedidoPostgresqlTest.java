@@ -136,6 +136,11 @@ class PedidoPostgresqlTest {
 
     @Test
     void checkoutInvitadoYCredencialesInvalidas() throws Exception {
+        mvc.perform(post("/api/v1/pedidos").contextPath("/api")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"items\":[{\"productoId\":[1,2],\"cantidad\":1}]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El cuerpo JSON es inválido o contiene tipos incorrectos."));
         Long producto = crearProducto();
         String correo = "cliente-" + UUID.randomUUID() + "@duoc.cl";
         String registro = """
