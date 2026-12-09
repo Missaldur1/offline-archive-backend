@@ -61,7 +61,8 @@ public class CategoriaController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Categoría eliminada con éxito"),
             @ApiResponse(responseCode = "400", description = "No se puede eliminar una categoría protegida del sistema"),
-            @ApiResponse(responseCode = "403", description = "Acceso denegado (requiere ROL ADMIN)")
+            @ApiResponse(responseCode = "403", description = "Acceso denegado (requiere ROL ADMIN)"),
+            @ApiResponse(responseCode = "409", description = "La categoría tiene productos asociados")
     })
     public ResponseEntity<Map<String, String>> eliminarCategoria(@PathVariable Short id) {
         catalogoService.eliminarCategoria(id);

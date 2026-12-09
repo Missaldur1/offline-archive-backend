@@ -7,6 +7,7 @@ import jakarta.validation.constraints.*;
 public class ProductoRequest {
 
     @Size(max = 30, message = "El código no puede exceder 30 caracteres.")
+    @Pattern(regexp = "^\\s*[A-Za-z0-9_-]*\\s*$", message = "El código solo puede contener letras, números, guiones y guiones bajos.")
     @Schema(description = "Código único de inventario (opcional, si se omite se autogenera en formato ITEM_XXX)", example = "ITEM_009")
     private String codigo;
 

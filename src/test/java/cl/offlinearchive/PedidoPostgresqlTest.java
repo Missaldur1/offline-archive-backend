@@ -29,6 +29,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -58,7 +59,7 @@ class PedidoPostgresqlTest {
     @Value("${app.jwt.secret}") String secreto;
 
     @Test
-    void permisosAdministrativosEnServidorHttp() {
+    void permisosAdministrativosEnServidorHttp() throws Exception {
         String correo = "qa-permisos-" + UUID.randomUUID() + "@duoc.cl";
         String registro = """
                 {"nombre":"QA","apellidos":"Permisos","correo":"%s","telefono":"912345678",
@@ -72,6 +73,26 @@ class PedidoPostgresqlTest {
         String cliente = respuesta.getBody().path("accessToken").asText();
         Long adminId = jdbc.queryForObject("SELECT id FROM usuario WHERE lower(correo) = 'admin@gmail.com'", Long.class);
         String admin = jwt.generateAccessToken("admin@gmail.com", adminId, "ADMIN", "Admin");
+
+        mvc.perform(post("/api/v1/productos").contextPath("/api")
+                        .header("Authorization", "Bearer " + admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"codigo\":\"CODIGO INVALIDO\",\"nombre\":\"QA\",\"categoriaSlug\":\"tops\",\"precio\":1000,\"stock\":1}"))
+                .andExpect(status().isBadRequest());
+        String slug = "qa-" + UUID.randomUUID().toString().substring(0, 8);
+        String categoria = mvc.perform(post("/api/v1/categorias").contextPath("/api")
+                        .header("Authorization", "Bearer " + admin).contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(java.util.Map.of("nombre", "QA " + slug, "slug", slug))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long categoriaId = json.readTree(categoria).path("id").asLong();
+        mvc.perform(post("/api/v1/productos").contextPath("/api")
+                        .header("Authorization", "Bearer " + admin).contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(java.util.Map.of("codigo", "QA_" + UUID.randomUUID().toString().substring(0, 8),
+                                "nombre", "QA relacionado", "categoriaSlug", slug, "precio", 1000, "stock", 1))))
+                .andExpect(status().isCreated());
+        mvc.perform(delete("/api/v1/categorias/" + categoriaId).contextPath("/api")
+                        .header("Authorization", "Bearer " + admin))
+                .andExpect(status().isConflict());
         String vencido = new JwtService(secreto, -60000, 60000).generateAccessToken(correo, 1L, "CLIENTE", "QA");
         assertEquals(401, http.getForEntity("/v1/pedidos/admin", String.class).getStatusCode().value());
         for (String token : List.of("invalido", vencido, cliente, admin)) {

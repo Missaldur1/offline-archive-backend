@@ -101,6 +101,10 @@ public class CatalogoService {
             throw new BadRequestException("No es posible eliminar una categoría base del sistema.");
         }
 
+        if (productoRepository.existsByCategoriaId(id)) {
+            throw new ConflictException("No se puede eliminar una categoría con productos asociados.");
+        }
+
         categoriaRepository.delete(c);
     }
 

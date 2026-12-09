@@ -17,6 +17,7 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
 
     Optional<Producto> findByCodigo(String codigo);
     boolean existsByCodigo(String codigo);
+    boolean existsByCategoriaId(Short categoriaId);
 
     List<Producto> findByVisibleTrue();
 
