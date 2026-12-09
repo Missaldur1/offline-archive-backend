@@ -143,7 +143,7 @@ class PedidoPostgresqlTest {
                 Integer.class, idInvitado));
         mvc.perform(get("/api/v1/pedidos/" + json.readTree(invitado).path("numeroPedido").asText())
                         .contextPath("/api").header("Authorization", "Bearer " + token))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isNotFound());
         String autenticado = mvc.perform(post("/api/v1/pedidos").contextPath("/api")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON).content(solicitud))
@@ -209,7 +209,12 @@ class PedidoPostgresqlTest {
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         String otroCliente = json.readTree(otroUsuarioCuerpo).path("accessToken").asText();
         mvc.perform(get(rutaPedido).contextPath("/api").header("Authorization", "Bearer " + otroCliente))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.clienteCorreo").doesNotExist());
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.clienteCorreo").doesNotExist())
+                .andExpect(jsonPath("$.message").value("Pedido no encontrado."));
+
+        mvc.perform(get("/api/v1/pedidos/INEXISTENTE-QA").contextPath("/api")
+                        .header("Authorization", "Bearer " + otroCliente))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.message").value("Pedido no encontrado."));
 
         mvc.perform(get(rutaPedido).contextPath("/api"))
                 .andExpect(status().isUnauthorized());

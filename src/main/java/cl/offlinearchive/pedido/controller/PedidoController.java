@@ -90,6 +90,11 @@ public class PedidoController {
             summary = "Consultar estado de pedido por número de seguimiento",
             description = "Permite al titular del pedido o a un administrador consultar el pedido."
     )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Pedido encontrado"),
+            @ApiResponse(responseCode = "401", description = "Autenticación requerida"),
+            @ApiResponse(responseCode = "404", description = "Pedido inexistente o no disponible para el usuario")
+    })
     public ResponseEntity<PedidoResponse> obtenerPorNumero(@PathVariable String numeroPedido, Authentication autenticacion) {
         return ResponseEntity.ok(pedidoService.obtenerPorNumero(numeroPedido, autenticacion.getName(),
                 autenticacion.getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals("ROLE_ADMIN"))));

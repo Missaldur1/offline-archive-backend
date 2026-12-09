@@ -3,6 +3,7 @@ package cl.offlinearchive.pedido.service;
 import cl.offlinearchive.catalogo.entity.Producto;
 import cl.offlinearchive.catalogo.repository.ProductoRepository;
 import cl.offlinearchive.common.exception.BadRequestException;
+import cl.offlinearchive.common.exception.ResourceNotFoundException;
 import cl.offlinearchive.pedido.dto.CrearPedidoRequest;
 import cl.offlinearchive.pedido.dto.ItemPedidoRequest;
 import cl.offlinearchive.pedido.dto.PedidoResponse;
@@ -198,7 +199,7 @@ public class PedidoService {
         Pedido p = pedidoRepository.findByNumeroPedido(numeroPedido)
                 .filter(pedido -> administrador || (pedido.getUsuario() != null
                         && pedido.getUsuario().getCorreo().equalsIgnoreCase(correoUsuario)))
-                .orElseThrow(() -> new BadRequestException("Pedido no encontrado con número: " + numeroPedido));
+                .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado."));
         return new PedidoResponse(p);
     }
 
