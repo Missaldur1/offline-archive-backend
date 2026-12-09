@@ -94,13 +94,7 @@ Tras configurar PostgreSQL, la base y las variables:
 ```
 La dirección habitual es http://localhost:8080. Flyway valida y aplica migraciones pendientes al iniciar.
 
-Para pruebas auxiliares:
-```powershell
-$env:SERVER_PORT = "18081"
-$env:DB_NAME = "offline_archive_separacion_test"
-$env:CORS_ALLOWED_ORIGINS = "http://localhost:5175"
-```
-La base se creó y utilizó en el equipo de referencia; en otro equipo debe crearse, previa autorización, antes de utilizarla.
+Se comprobaron tres modalidades en el equipo de referencia: tradicional (Spring Boot, Vite y PostgreSQL nativos), híbrida (Spring Boot y Vite en el host con PostgreSQL en Docker) y Docker Compose (los tres servicios en contenedores). En la híbrida, configura `DB_HOST` y `DB_PORT` con el puerto local publicado por la instancia PostgreSQL aislada; el servicio PostgreSQL del Compose de la sección 14 no publica un puerto al host.
 
 ## 8. Migraciones Flyway
 - V1 crea el esquema, tablas y reglas de inventario y pedidos.
@@ -122,7 +116,7 @@ La API usa JWT y roles CLIENTE y ADMIN. El correo administrativo inicial es `adm
 
 Los refresh tokens se renuevan y revocan al cerrar sesión o cambiar contraseña. Un access token ya emitido puede continuar válido hasta expirar. Los endpoints administrativos exigen el rol correspondiente.
 
-Limitación aceptada: login y registro del frontend admiten como máximo 10 caracteres, aunque el backend acepta claves más largas.
+Las contraseñas nuevas requieren al menos cuatro caracteres y admiten un máximo de **72 bytes UTF-8**; los caracteres multibyte pueden ocupar más de un byte. El inicio de sesión también acepta contraseñas existentes más cortas compatibles. BCrypt no debe recibir entradas superiores a 72 bytes y se rechazan sin truncamiento silencioso.
 
 ## 11. Pruebas y compilación
 ```powershell
@@ -138,7 +132,7 @@ $env:RUN_POSTGRES_TESTS = "true"
 .\mvnw.cmd test
 $env:RUN_POSTGRES_TESTS = "false"
 ```
-Las pruebas pueden crear datos; usa una base aislada. Validación de la copia independiente: 14 pruebas aprobadas, sin fallos ni omisiones, incluidas las de PostgreSQL en `offline_archive_separacion_test`; `clean package` fue exitoso. Flyway aplicó V1–V4 y el administrador inicial pudo autenticarse. No se ha validado en otro computador.
+Las pruebas pueden crear datos; usa una base aislada. La última validación registró **16/16 pruebas aprobadas**, sin fallos ni omisiones, incluidas las de PostgreSQL; la compilación fue exitosa. Flyway aplicó V1–V4 y el administrador inicial pudo autenticarse. La cobertura de líneas del frontend fue 42,81 %, y la última auditoría npm informó ocho vulnerabilidades moderadas de desarrollo y ninguna en producción. La matriz HTTP no cubre todas las combinaciones posibles. No se ha validado en otro computador.
 
 ## 12. Errores frecuentes
 - Java o JAVA_HOME: verifica JDK 21 y `PATH`.
@@ -149,6 +143,7 @@ Las pruebas pueden crear datos; usa una base aislada. Validación de la copia in
 - ADMIN_INITIAL_PASSWORD ausente: configúrala cuando corresponda crear el administrador inicial.
 - Puerto 8080 ocupado: cambia `SERVER_PORT` y la URL del frontend.
 - CORS: añade el origen exacto del navegador, incluido el puerto.
+- Flyway `42P07` para `sesion_renovable`: compara la tabla existente con `flyway_schema_history` y respalda la instalación antes de una reparación manual. No ejecutes `clean`, `repair` ni elimines tablas automáticamente; la causa del incidente histórico no se inspeccionó directamente.
 
 ## 13. Datos académicos
 **Integrantes actuales:** Misael Rojas Pérez y Jeannette Figueroa.
@@ -156,31 +151,15 @@ Las pruebas pueden crear datos; usa una base aislada. Validación de la copia in
 DSY1104 — Desarrollo Fullstack II; sección Fullstack-003; profesor Freddy Campos; Duoc UC; Evaluación Parcial N.º 3. El historial Git conserva la autoría original de las contribuciones anteriores.
 
 ## 14. Ejecución con Docker (opcional, sin instalar dependencias locales)
-El repositorio incluye `Dockerfile` y `.dockerignore`. Para levantar **PostgreSQL + Backend + Frontend** juntos en cualquier equipo con Docker Desktop:
+Clona `offline-archive-backend` y `offline-archive-frontend` como carpetas hermanas. El archivo versionado está en **`offline-archive-backend/docker-compose.yml`**. Desde el directorio backend:
 
-1. Clona ambos repositorios dentro de una misma carpeta padre:
-   ```powershell
-   git clone https://github.com/Missaldur1/offline-archive-backend.git
-   git clone https://github.com/Missaldur1/offline-archive-frontend.git
-   ```
-2. Coloca el archivo `docker-compose.yml` en esa carpeta padre (al mismo nivel que ambas carpetas) y ejecuta:
-   ```powershell
-   docker compose up --build -d
-   ```
-3. URLs disponibles:
-   - **Frontend:** http://localhost:5173
-   - **Swagger UI:** http://localhost:8080/api/swagger-ui.html
-   - **Admin inicial:** `admin@gmail.com` / `Admin123`
-4. Para detener los contenedores:
-   ```powershell
-   docker compose down
-   ```
-# Docker Compose (repositorios hermanos)
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+docker compose config --quiet
+docker compose up --build -d
+```
 
-Clona `offline-archive-backend` y `offline-archive-frontend` como carpetas hermanas. El archivo versionado está en `offline-archive-backend/docker-compose.yml`. Desde esa carpeta, copia `.env.example` a `.env` y sustituye las credenciales por valores propios; usa una clave JWT aleatoria de al menos 32 bytes. Ejecuta `docker compose config --quiet` y `docker compose up --build -d`. El frontend queda en `http://localhost:5173` y Swagger en `http://localhost:8080/api/swagger-ui.html`.
+Sustituye en `.env` los marcadores de `DB_PASSWORD`, `JWT_SECRET` y `ADMIN_INITIAL_PASSWORD` por valores propios. Usa una clave JWT aleatoria de al menos 32 bytes; `ADMIN_INITIAL_PASSWORD` establece la contraseña del administrador inicial cuando se crea en una base nueva. El frontend queda en http://localhost:5173 y Swagger en http://localhost:8080/api/swagger-ui.html.
 
 Los puertos pueden cambiarse con `FRONTEND_PORT` y `BACKEND_PORT`; ajusta también `CORS_ALLOWED_ORIGINS` y `VITE_API_URL` a las direcciones del navegador y reconstruye el frontend. PostgreSQL no se publica en el host y el backend lo alcanza por el nombre `postgres`. `JWT_COOKIE_SECURE=false` es para HTTP local; usa HTTPS y cookies seguras en despliegues reales. Conserva las credenciales de PostgreSQL cuando reutilices el volumen: cambiar `.env` no cambia la contraseña almacenada en una base existente.
-
-Las contraseñas nuevas requieren al menos cuatro caracteres y como máximo 72 bytes UTF-8; el login también admite contraseñas existentes más cortas. BCrypt no debe recibir más de 72 bytes. Las pruebas PostgreSQL requieren `RUN_POSTGRES_TESTS=true` y una base aislada cuyo nombre termine en `_test`.
-
-Si Flyway informa `42P07` para `sesion_renovable`, compara primero la tabla y `flyway_schema_history`: una tabla existente sin el registro de la migración correspondiente indica un esquema y un historial inconsistentes. Respalda y analiza la instalación antes de cualquier reparación manual; no ejecutes `clean`, `repair` ni elimines tablas automáticamente. El error histórico concreto no pudo inspeccionarse en este equipo.
